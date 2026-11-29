@@ -2468,3 +2468,19 @@ Foram gravadas duas alterações para integrar gerenciamento de drivers customiz
 - Os dez arquivos do pacote não contêm a tag Android `RECVX-DRIVER` adicionada no APK #27. Assim, o pacote enviado contém logs do runtime `recvx`, mas não os registros do Android Logcat produzidos por `android.util.Log`. Não é possível determinar apenas com este ZIP se a preferência está `system`, se o UUID está inválido, se `driver.json` está ausente/inválido ou se o `.so` não existe.
 - Inspeção do código no commit `9941d95b6fa425bb8de522cdc00c6f6669d701f8`: `GameSDLActivity.getArguments()` lê `gpu_driver_id` da mesma `SharedPreferences("recvx_settings")` usada por `getSelectedDriver()` e `selectDriver()`. O método retorna cedo apenas se `EXTRA_GAME_ROOT` estiver ausente; o log nativo de custom selection prova que a inicialização nativa recebeu a chamada de seleção, mas não fornece o estado das preferências Android.
 - Não solicitar nova compilação ainda. Próxima ação: obter Android Logcat da inicialização do APK #27 filtrando `RECVX-DRIVER` e `RECVX-VK-DRIVER` (a tag `RECVX-DRIVER` é emitida pelo Java e não está incluída nos arquivos `recvx*.log`). Alternativamente, corrigir a coleta para exportar também Logcat. Só então decidir a correção do caminho de seleção/instalação do driver.
+
+## Logcat completo do APK #27 — diagnóstico Java -> SDL -> ReXGlue — 2026-11-28
+
+- Analisado `recvx-logcat.txt` capturado em tempo real. A tag Java `RECVX-DRIVER` confirma que a launcher encontrou a seleção UUID `f601739d-f51a-4833-9f10-8efe71d04f58`, pasta e `driver.json`; a biblioteca `vulkan.ad07xx.so` existe e tem 11.187.904 bytes. O Java registrou explicitamente `custom driver arguments added successfully`.
+- O Logcat confirma que `SDL_main` recebeu `argc=13` e os quatro argumentos:
+  - `--android_gpu_driver_dir=/data/user/0/com.rexglue.recvx.privateapp/files/gpu_drivers/f601739d-f51a-4833-9f10-8efe71d04f58`
+  - `--android_gpu_driver_name=vulkan.ad07xx.so`
+  - `--android_native_lib_dir=...`
+  - `--android_tmp_dir=...`
+- Portanto a preferência, extração do ZIP, validação do .so, inclusão dos argumentos na Activity e transporte Java -> SDL estão comprovados. A hipótese de falha nessa parte está descartada.
+- Inspecionado `src/android_main.cpp` na branch: o entrypoint Android chama `rex::cvar::Init(argc, argv)` antes de criar `SDLWindowedAppContext` e antes do `OnInitialize()`; assim, não é correto concluir que os argumentos nunca são enviados ao inicializador de cvars. Ainda falta inspecionar a implementação de `rex::cvar::Init` e o estado do registro das cvars no momento em que ela processa os argumentos.
+- O patch `scripts/ensure-rexglue-turnip.py` injeta as cvars no `src/ui/vulkan/vulkan_instance.cpp` e define `REX_HAS_ADRENOTOOLS=1` no target `rexui` em `src/ui/CMakeLists.txt`, além de linkar `adrenotools`. O trecho do SDK efetivamente clonado e compilado precisa ser verificado no workflow/commit de build, pois esses arquivos não existem no repositório do título: são alterados pelo script no checkout do SDK.
+- Os logs internos do runtime continuam mostrando cvars vazias e Vulkan Qualcomm Adreno 730; portanto o Turnip não foi carregado. O problema agora está delimitado ao processamento/registro das cvars no SDK, ou à aplicação efetiva do patch/target CMake no checkout usado pela build. Ainda não foi feita alteração de código nem nova compilação.
+- Próxima ação: localizar a implementação de `rex::cvar::Init` no SDK fixado e verificar como ela resolve nomes de flags e se as cvars do objeto `rexui` estão registradas antes da chamada. Em seguida, verificar no workflow se `ensure-rexglue-turnip.py` executou sem erro e se o alvo que compila `vulkan_instance.cpp` recebeu `REX_HAS_ADRENOTOOLS=1`. Corrigir a causa comprovada antes de solicitar outra APK.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
