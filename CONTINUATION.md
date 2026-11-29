@@ -2484,3 +2484,15 @@ Foram gravadas duas alterações para integrar gerenciamento de drivers customiz
 - Próxima ação: localizar a implementação de `rex::cvar::Init` no SDK fixado e verificar como ela resolve nomes de flags e se as cvars do objeto `rexui` estão registradas antes da chamada. Em seguida, verificar no workflow se `ensure-rexglue-turnip.py` executou sem erro e se o alvo que compila `vulkan_instance.cpp` recebeu `REX_HAS_ADRENOTOOLS=1`. Corrigir a causa comprovada antes de solicitar outra APK.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Rastreamento de cvar::Init e workflow da build #27 — 2026-11-29
+
+- Inspecionada a implementação real `src/core/cvar.cpp` do SDK ReXGlue. `rex::cvar::Init(argc, argv)` usa CLI11, aceita opções desconhecidas com `allow_extras()`, e guarda `--name=value` não reconhecidos em `GetPendingValuesStorage()`. Após `g_init_done=true`, `RegisterFlag()` reaplica os valores pendentes quando a cvar é registrada mais tarde. Portanto, a hipótese simplista de que `cvar::Init` ocorre antes da cvar e por isso perde o argumento está descartada: o SDK possui explicitamente suporte a registro tardio.
+- A integração Turnip do script `scripts/ensure-rexglue-turnip.py` define as cinco cvars sob `#if REX_PLATFORM_ANDROID`, enquanto o caminho de carregamento via `adrenotools_open_libvulkan()` está condicionado a `#if REX_PLATFORM_ANDROID && defined(REX_HAS_ADRENOTOOLS)`. O mesmo script adiciona `target_link_libraries(rexui PUBLIC adrenotools android log)` e `target_compile_definitions(rexui PRIVATE REX_HAS_ADRENOTOOLS=1)`.
+- Inspecionado o workflow atual `marcuscastrooutlok-web/recvx-private-build/.github/workflows/private-android-apk.yml`: o job busca e fixa o SDK em `4ef8d03eabd318de2c77d5778de352ce0ccd34f9`, fixa libadrenotools em `8fae8ce254dfc1344527e05301e43f37dea2df80`, executa os patches Android anteriores e executa `python3 scripts/ensure-rexglue-turnip.py "$SDK"` antes de compilar.
+- Assim, o workflow #27 contém explicitamente a etapa que aplica a integração Turnip; não há evidência atual para afirmar que a etapa foi omitida. A definição CMake é adicionada ao target `rexui`, que compila `src/ui/vulkan/vulkan_instance.cpp`; a etapa de compilação/link precisa ainda ser conferida no log do job para saber se não houve falha ou target alternativo.
+- O ponto ainda não resolvido é por que as cvars aparecem vazias apesar de o argumento estar em argv e do SDK oferecer armazenamento/replay tardio. A próxima verificação deve usar o commit exato do SDK da build #27 (`4ef8d03eabd318de2c77d5778de352ce0ccd34f9`) e o log completo do job para conferir: (1) saída/sanity check do script Turnip; (2) registro efetivo das cinco cvars e valor aplicado/reaplicado; (3) compile command de `vulkan_instance.cpp` contendo `-DREX_HAS_ADRENOTOOLS=1`; (4) confirmação de que o arquivo objeto/target que entra no APK é o mesmo `rexui` modificado.
+- Nenhuma alteração de código e nenhuma nova APK foram feitas nesta etapa.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
