@@ -2519,3 +2519,12 @@ Foram gravadas duas alterações para integrar gerenciamento de drivers customiz
 Nenhuma correção de runtime, nova compilação ou APK foi produzida nesta etapa.
 
 Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
+## Instrumentação nativa para isolar as cvars Turnip — 2026-11-29
+
+- Adicionada instrumentação em src/android_main.cpp imediatamente após rex::cvar::Init(). Para cada uma das quatro cvars Turnip, registra se está registrada, o valor lido do registry e a origem (Source).
+- O diagnóstico separa três cenários: cvar não registrada no binário Android; cvar registrada mas valor não aplicado pelo parser; cvar registrada e valor aplicado, mas perdido/alterado depois da inicialização.
+- Commit: 67961d83d1907eebcb3d354ce2af5253cfd031e6.
+- Nenhuma mudança de renderização, shaders ou fallback Vulkan foi feita.
+- Próximo passo: compilar este commit pelo workflow privado e coletar Logcat com as tags RECVX-CVAR-DIAG e RECVX-VK-DRIVER. Só então aplicar a correção correspondente ao cenário comprovado.
+
+**Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
