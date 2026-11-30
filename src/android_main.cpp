@@ -283,6 +283,16 @@ extern "C" int SDL_main(int argc, char* argv[]) {
   // pass them to WindowedApp before initialization.
   auto remaining = rex::cvar::Init(static_cast<int>(cvar_argv.size()), cvar_argv.data());
   SDL_Log("[RECVX-DIAG] cvar::Init complete; remaining=%zu", remaining.size());
+  // Capture whether the Turnip options were registered and applied by cvar::Init.
+  // This distinguishes a missing Android cvar registration from an argv/parser issue.
+  for (const char* name : {"android_gpu_driver_dir", "android_gpu_driver_name",
+                           "android_native_lib_dir", "android_tmp_dir"}) {
+    const auto* info = rex::cvar::GetFlagInfo(name);
+    const std::string value = info ? rex::cvar::GetFlagByName(name) : "<unregistered>";
+    const int source = info ? static_cast<int>(rex::cvar::GetFlagSource(name)) : -1;
+    SDL_Log("[RECVX-CVAR-DIAG] name=%s registered=%d value='%s' source=%d",
+            name, info ? 1 : 0, value.c_str(), source);
+  }
   rex::cvar::ApplyEnvironment();
   rex::InitLoggingEarly();
   SDL_Log("[RECVX-DIAG] cvars and early logging initialized");
