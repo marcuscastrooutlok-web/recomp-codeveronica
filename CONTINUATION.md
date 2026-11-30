@@ -2496,3 +2496,26 @@ Foram gravadas duas alterações para integrar gerenciamento de drivers customiz
 - Nenhuma alteração de código e nenhuma nova APK foram feitas nesta etapa.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+## Continuação — rastreamento do Turnip após APK #27 (2026-11-29)
+
+### Evidências adicionais verificadas diretamente
+
+- Reaberto o workflow privado #27 (recvx-private-build, run ID 46112727901) e seu job android-apk: terminou success; as etapas de checkout da revisão do jogo, aplicação dos patches, compilação ARM64, validação e upload foram concluídas.
+- O log do job confirma que scripts/ensure-rexglue-turnip.py foi executado e imprimiu: [turnip] libadrenotools SDK integration applied and verified; [turnip] custom driver is opt-in; system Vulkan remains the fallback.
+- O mesmo job compilou src/ui/vulkan/vulkan_instance.cpp.o dentro de src/ui/CMakeFiles/rexui.dir. Isso confirma que a unidade Vulkan foi compilada; o sucesso do job, sozinho, não prova que as cvars receberam os valores em runtime.
+- O entrypoint Android src/android_main.cpp imprime os argumentos recebidos e chama rex::cvar::Init(argc, argv) antes de inicializar o contexto SDL e iniciar o app. O Logcat do usuário já confirmou argc=13 e os quatro argumentos Turnip completos.
+- Reinspecionada a implementação do SDK no commit exato 4ef8d03eabd318de2c77d5778de352ce0ccd34f9: cvar::Init registra opções já conhecidas no CLI11 e armazena opções desconhecidas --nome=valor em GetPendingValuesStorage(); RegisterFlag reaplica valores pendentes quando uma cvar é registrada depois de Init. Portanto, o código-fonte contém os dois caminhos de aplicação (registro antes ou depois de Init).
+- A integração Turnip define as quatro cvars de diretório/nome como REXCVAR_DEFINE_STRING(...) em vulkan_instance.cpp, sob #if REX_PLATFORM_ANDROID; a tentativa de abertura é condicionada a REX_PLATFORM_ANDROID && defined(REX_HAS_ADRENOTOOLS). O script aplica REX_HAS_ADRENOTOOLS=1 ao target rexui e liga adrenotools, android e log.
+- O código do loader registra a seleção customizada antes de chamar adrenotools_open_libvulkan; se o handle for nulo, faz fallback explícito para o loader Vulkan do sistema. Os logs da APK #27 mostram campos vazios e o driver Qualcomm, então o caminho customizado não foi ativado.
+
+### Conclusão desta etapa
+
+- A passagem Android/Java -> SDL -> SDL_main está comprovada.
+- O workflow #27 aplicou o patch Turnip e compilou a unidade Vulkan; não há evidência de que a etapa tenha sido ignorada.
+- A implementação do SDK prevê registro tardio de cvars, então a ordem cvar::Init antes do registro, isoladamente, não explica o defeito.
+- Causa raiz ainda não identificada. O próximo teste deve instrumentar, na mesma execução nativa, a existência de cada cvar no registry, seu valor imediatamente após cvar::Init, e o estado do registry quando VulkanInstance::Create lê as cvars. Também deve confirmar no comando de compilação efetivo de vulkan_instance.cpp a presença de REX_HAS_ADRENOTOOLS=1. Não solicitar outra APK antes de preparar essa instrumentação e verificar o patch de plataforma/CMake.
+
+Nenhuma correção de runtime, nova compilação ou APK foi produzida nesta etapa.
+
+Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
