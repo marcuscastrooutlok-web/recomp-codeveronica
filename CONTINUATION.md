@@ -2528,3 +2528,13 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 - Próximo passo: compilar este commit pelo workflow privado e coletar Logcat com as tags RECVX-CVAR-DIAG e RECVX-VK-DRIVER. Só então aplicar a correção correspondente ao cenário comprovado.
 
 **Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
+### Build instrumentada — execução #28
+
+- Solicitação registrada no repositório privado marcuscastrooutlok-web/recvx-private-build, branch main, arquivo .github/build-requests/turnip-cvar-runtime-diagnostics-20261129.txt.
+- Commit da solicitação: 8da36dbd8b3dc53e7fd8f98ba10e244e831da7fd.
+- Commit de origem solicitado: 67961d83d1907eebcb3d354ce2af5253cfd031e6, branch android-rebuild deste repositório.
+- GitHub Actions criou a execução #28, ID 46329893887: https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/46329893887.
+- Estado observado em 2026-11-29 21:37 BRT: job android-apk em andamento; validação do XEX e checkout do código concluídos; dependências de host/codegen em execução. APK ainda não disponível.
+- Após a conclusão, instalar a APK instrumentada e coletar Logcat filtrando RECVX-CVAR-DIAG e RECVX-VK-DRIVER. Não selecionar novamente outro driver nem alterar opções gráficas durante esse teste.
+
+**Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
