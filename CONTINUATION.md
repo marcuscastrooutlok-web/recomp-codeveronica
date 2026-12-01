@@ -2538,3 +2538,14 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 - Após a conclusão, instalar a APK instrumentada e coletar Logcat filtrando RECVX-CVAR-DIAG e RECVX-VK-DRIVER. Não selecionar novamente outro driver nem alterar opções gráficas durante esse teste.
 
 **Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
+### APK #28 — build instrumentada concluída
+
+- Execução GitHub Actions #28: https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/46329893887
+- Run ID: 46329893887; conclusão: success; branch de build: main; commit do pedido: 8da36dbd8b3dc53e7fd8f98ba10e244e831da7fd.
+- APK: artefato `recvx-private-android-arm64`, 50.713.520 bytes, SHA-256 `b8cfe94464d82669edb4d087aef33867a58f942be8db27338b15d40695883862`.
+- Diagnósticos: artefato `recvx-private-diagnostics`, 88.299 bytes, SHA-256 `a6cce426f044883a77956721fc36eae34aefa28b39236e8bf2a555f08249ae61`.
+- Os dois artefatos estavam disponíveis em 2026-11-30; o artefato APK expira em 2026-12-03 e os diagnósticos em 2026-12-07.
+- Próximo passo: baixar e instalar a APK #28; reproduzir a seleção do driver Turnip e a inicialização do jogo; coletar Logcat com `RECVX-CVAR-DIAG` e `RECVX-VK-DRIVER`. Não alterar outras configurações durante o teste.
+- Build concluída não significa que o Turnip já foi carregado: isso ainda depende da validação no dispositivo.
+
+**Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
