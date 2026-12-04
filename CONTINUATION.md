@@ -2549,3 +2549,13 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 - Build concluída não significa que o Turnip já foi carregado: isso ainda depende da validação no dispositivo.
 
 **Local deste registro:** marcuscastrooutlok-web/recomp-codeveronica · branch android-rebuild · CONTINUATION.md.
+
+## Retenção dos artefatos da build privada #28 — 2026-12-04
+
+- Corrigida a interpretação da expiração: a APK #28 foi gerada e publicada como artefato do GitHub Actions; sua indisponibilidade posterior decorre da retenção/expiração do artefato, não de falha na geração.
+- Atualizado `marcuscastrooutlok-web/recvx-private-build`, branch `main`, workflow `.github/workflows/private-android-apk.yml`.
+- Retenção do artefato `recvx-private-android-arm64` aumentada de 3 para 30 dias.
+- Retenção do artefato `recvx-private-diagnostics` aumentada de 7 para 14 dias.
+- Commit da alteração do workflow: `f0370ab2d6c09a4d2c6e1e4b601297a85375b18b`.
+- A alteração do workflow não inicia uma compilação: o gatilho `push` continua limitado a alterações em `.github/build-requests/**`; a próxima build deve ser solicitada separadamente quando necessária.
+- Nenhuma nova APK foi compilada nesta alteração. O objetivo foi preservar os próximos artefatos por mais tempo.
