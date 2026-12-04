@@ -2559,3 +2559,12 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 - Commit da alteração do workflow: `f0370ab2d6c09a4d2c6e1e4b601297a85375b18b`.
 - A alteração do workflow não inicia uma compilação: o gatilho `push` continua limitado a alterações em `.github/build-requests/**`; a próxima build deve ser solicitada separadamente quando necessária.
 - Nenhuma nova APK foi compilada nesta alteração. O objetivo foi preservar os próximos artefatos por mais tempo.
+
+
+## Correção — conteúdo real do workflow #28 (2026-12-04)
+
+- Revisão direta da API do GitHub Actions confirmou que o run #28 (run ID `46329893887`, commit `8da36db`) publicou **somente** o artefato `recvx-private-diagnostics` (88.299 bytes / aproximadamente 86,2 KiB).
+- Esse run não publicou nenhum artefato APK. Portanto, não é correto dizer que a APK #28 foi gerada/publicada e depois expirou; não há APK #28 disponível para baixar nesse run.
+- O artefato de diagnósticos ainda consta como ativo e com expiração em `2026-12-07T01:27:31Z`; ele não é a APK.
+- O usuário confirmou que nunca baixou uma APK da compilação #28. Para obter uma APK, será necessário corrigir/verificar o workflow e executar uma nova compilação que publique explicitamente o APK como artefato.
+- A alteração de retenção do workflow privado não recupera nem cria retroativamente um APK para o run #28. A retenção configurada passa a valer para artefatos gerados em execuções futuras.
