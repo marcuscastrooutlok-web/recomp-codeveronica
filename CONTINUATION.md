@@ -2568,3 +2568,41 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 - O artefato de diagnósticos ainda consta como ativo e com expiração em `2026-12-07T01:27:31Z`; ele não é a APK.
 - O usuário confirmou que nunca baixou uma APK da compilação #28. Para obter uma APK, será necessário corrigir/verificar o workflow e executar uma nova compilação que publique explicitamente o APK como artefato.
 - A alteração de retenção do workflow privado não recupera nem cria retroativamente um APK para o run #28. A retenção configurada passa a valer para artefatos gerados em execuções futuras.
+
+
+
+## Especificação aprovada dos controles táteis — 2026-12-05
+
+**Referência aprovada pelo usuário:** imagens enviadas nesta conversa, incluindo o layout visual circular escuro com bordas metálicas/douradas e as descrições dos comandos de Resident Evil Code Veronica X HD para Xbox 360.
+
+**Local canônico:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild`.
+
+### Layout visual obrigatório
+- Reproduzir a disposição da referência: D-pad/analógico virtual à esquerda; ABXY à direita; LB/LT e RB/RT na região superior/lateral direita; botões de sistema no topo.
+- Botões circulares escuros, transparência, contorno metálico e detalhes dourados; manter as cores distintas de A/B/X/Y.
+- Disponibilizar modo D-pad e modo analógico virtual, com alternância nas configurações.
+- Preservar controles Bluetooth físicos; o overlay tátil não deve bloquear nem desativar gamepad externo.
+
+### Mapeamento funcional conforme as imagens
+- Direcional/analógico esquerdo: movimentação clássica estilo tanque; cima avança, baixo recua lentamente, esquerda/direita giram o personagem no próprio eixo.
+- A: ação/interagir/confirmar (portas, escadas, itens, objetos e menus); enquanto estiver mirando, A executa o disparo/ataque. Manter A pressionado durante a mira permite recarga automática se houver munição no inventário.
+- B: correr quando combinado com o direcional; cancelar/voltar em menus; baixo + B executa giro rápido de 180°.
+- RT (ou RB como alternativa): levantar a arma/iniciar mira; durante a mira, cima/baixo do direcional ajusta a elevação da arma.
+- LB: trocar o alvo enquanto o botão de mira estiver pressionado.
+- LT: zoom em armas com luneta e inspeção de itens 3D; durante a inspeção, usado para aproximar/afastar conforme o contexto do jogo.
+- Y: abrir diretamente Status/Inventário.
+- X: abrir diretamente o Mapa.
+- START: abrir Status/Inventário.
+- BACK: abrir Opções; também pular cutscenes conforme o comportamento descrito na referência.
+
+### Regras de implementação e validação
+- A referência funcional enviada pelo usuário prevalece sobre mapeamentos antigos ou rótulos provisórios existentes na launcher. Em particular, não manter o antigo rótulo X=Recarga: a referência atual especifica X=Mapa.
+- Não trocar as funções de RT/RB e LT: mira em RT ou RB; zoom/inspeção em LT.
+- Os botões precisam enviar eventos reais ao caminho de entrada do jogo; desenho do overlay sem ação funcional não atende ao requisito.
+- Confirmar no código o caminho de injeção de eventos SDL/Gamepad e a compatibilidade com o runtime antes de declarar qualquer botão funcional.
+- Testar toque simultâneo (direcional + B; RT + A; RT + LB; direcional vertical + RT), alternância D-pad/analógico, menus/cutscenes e gamepad Bluetooth.
+- A interface atual `assets/launcher/index.html` já possui uma aba de configurações “Controles”, mas a inspeção desta revisão encontrou nela um resumo antigo/incompatível (inclui X=Recarga, L mover personagem e R mover câmera). O overlay tátil de jogo ainda não está implementado/validado.
+- **Estado desta atualização:** apenas a especificação foi registrada neste arquivo. Nenhuma implementação de overlay ou alteração de código de controles foi realizada ainda; não há novo APK nem teste físico associado a esta especificação.
+
+### Próxima etapa
+Auditar a entrada SDL/Gamepad e o ciclo de vida de `GameSDLActivity`; implementar o overlay conforme o layout e mapeamento acima na branch `android-rebuild`, atualizar a aba Controles da launcher para refletir exatamente esta referência e validar eventos reais antes de iniciar um novo APK.
