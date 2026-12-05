@@ -2623,3 +2623,29 @@ Auditar a entrada SDL/Gamepad e o ciclo de vida de `GameSDLActivity`; implementa
 - O código JNI já possui um gamepad virtual SDL, mas não se deve concluir que RT/LT, shoulder buttons, gatilhos analógicos ou ações combinadas estão funcionais apenas pela existência da ponte.
 - **Próximo trabalho:** estender a view com o layout de referência, D-pad visual alternável, LT e RT com eventos de gatilho adequados, atualizar o mapeamento e a aba de configurações, verificar a semântica do SDL Gamepad no commit SDL fixado e testar que a entrada física Bluetooth continua independente do gamepad virtual.
 - Nenhuma alteração de código/overlay foi feita por esta auditoria; nenhum novo APK foi gerado.
+
+
+## Implementação inicial do layout de controles de referência — 2026-12-05
+
+**Repositório:** `marcuscastrooutlok-web/recomp-codeveronica`  
+**Branch:** `android-rebuild`
+
+### Alterações aplicadas no código-fonte
+- Atualizado `scripts/install-android-game-setup.py`, que gera o overlay Android `TouchControlsView`.
+- O overlay agora tem aparência escura com bordas metálicas/douradas, cores dedicadas para A/B/X/Y e posições ajustadas para D-pad/analógico à esquerda, ABXY à direita e botões superiores.
+- Adicionados botões táteis LT e RT. Eles são encaminhados como eixos de gatilho SDL (LT axis 4, RT axis 5), e não como botões digitais.
+- Adicionado botão MENU associado ao botão GUIDE SDL.
+- Implementados dois modos visuais de movimentação: D-pad digital (botões SDL D-pad) e analógico virtual (eixos SDL esquerdo). O padrão é D-pad.
+- A launcher agora apresenta a seleção “D-pad / Analógico”, salva `touch_input_mode` nas preferências Android e mostra o mapeamento funcional conforme as imagens enviadas: A ação/ataque, B correr/cancelar/giro, X mapa, Y inventário, RT/RB mira, LB troca de alvo, LT zoom/inspeção, START inventário/status e BACK opções/pular cutscenes.
+- O armazenamento e carregamento de `touch_input_mode` foram adicionados ao bridge Android; a preferência é lida pelo overlay ao iniciar o jogo.
+- Os botões físicos Bluetooth continuam no caminho Android/SDL existente; esta alteração não modifica o tratamento dos dispositivos físicos.
+
+### Limites e validação pendente
+- Alteração de código concluída, mas ainda não há compilação Android nem teste em aparelho. A confirmação de que os comandos RT/LT e as ações do jogo correspondem ao mapeamento depende de teste em execução.
+- O atalho “BACK — pular cutscenes” e os atalhos X/Y/START dependem do mapeamento SDL do jogo recompilado; a tela da launcher documenta a função de referência, não prova que o jogo já a reconhece.
+- O comportamento de A + RT para disparo/recarga, baixo + B para giro de 180° e LB + RT para alternar alvo precisa ser validado com o jogo aberto.
+- O layout pode precisar de ajuste fino de escala/posicionamento após teste em orientação paisagem e diferentes proporções de tela.
+- Nenhum APK foi gerado ou testado nesta etapa.
+
+### Próxima etapa
+Executar o workflow Android da branch `android-rebuild`, instalar o APK e validar no aparelho: toque simultâneo, botões LT/RT, D-pad/analógico, ABXY, ações combinadas e controle Bluetooth. Corrigir somente os eventos que os logs/teste demonstrarem incorretos.
