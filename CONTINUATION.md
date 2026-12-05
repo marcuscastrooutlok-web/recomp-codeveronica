@@ -2677,3 +2677,14 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - A implementação mantém referências por botão para não soltar uma tecla enquanto outro toque ainda a mantém pressionada, e rastreia ponteiros múltiplos para permitir toque simultâneo.
 - Esta é uma confirmação estática do roteamento implementado, não uma prova de que o jogo recompilado consome todos esses eventos como ações corretas. Não foram feitas alterações de código nem iniciada compilação nesta auditoria.
 - Próxima ação técnica: executar teste funcional no APK do jogo e coletar logcat com filtro `RECVX-TOUCH`/SDL durante os testes; comparar movimento, mira, disparo, menus e combinações com o mapeamento aprovado. Corrigir somente divergências observadas.
+
+
+## Correção de estado de repouso dos gatilhos LT/RT — 2026-12-05
+
+**Repositório:** `marcuscastrooutlok-web/recomp-codeveronica`  
+**Branch:** `android-rebuild`
+
+- A auditoria encontrou um erro concreto: ao soltar LT/RT, o overlay enviava `0.0f` aos eixos SDL 4/5. Em SDL Gamepad, os eixos de gatilho usam `-1.0` como repouso e `+1.0` como acionamento; zero representa acionamento parcial, não repouso.
+- Corrigido em `scripts/install-android-game-setup.py`: LT e RT continuam enviando `+1.0f` ao pressionar e agora enviam `-1.0f` ao soltar.
+- A enumeração SDL também confirma os índices usados para A/B/X/Y, BACK, GUIDE, START, LB/RB e direções; os índices 11–14 correspondem às entradas direcionais no mapeamento virtual de gamepad usado pelo teste de referência SDL.
+- Alteração de código commitada; ainda precisa ser compilada no APK completo e testada no jogo. Não declarar LT/RT funcionalmente validados antes desse teste.
