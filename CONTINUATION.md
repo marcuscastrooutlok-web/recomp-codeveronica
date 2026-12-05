@@ -2663,3 +2663,17 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - O modo D-pad/analógico é lido ao criar a view; para aplicar uma troca feita na launcher, pode ser necessário reiniciar/recriar a Activity do jogo.
 - Próxima validação: testar dentro do jogo os comandos individuais e simultâneos (incluindo LT/RT, LB/RB, direcional + A/B) e confirmar que o controle Bluetooth físico permanece funcional. Só então corrigir o que falhar e gerar novo APK.
 - Nenhuma nova compilação foi iniciada nesta etapa e nenhum comportamento de jogo foi declarado funcional apenas com base na captura.
+
+
+## Auditoria de roteamento dos controles táteis — 2026-12-05
+
+**Repositório:** `marcuscastrooutlok-web/recomp-codeveronica`  
+**Branch:** `android-rebuild`
+
+- Conferido novamente o código-fonte em `src/android_main.cpp` e `scripts/install-android-game-setup.py`.
+- JNI `nativeSetTouchButton` aceita índices válidos de `SDL_GAMEPAD_BUTTON_COUNT`; JNI `nativeSetTouchAxis` aceita eixos válidos de `SDL_GAMEPAD_AXIS_COUNT` e converte valores para o intervalo inteiro SDL.
+- O overlay usa os códigos SDL de face, BACK, START, LB/RB e direções; os aliases internos 21/22 são tratados no Java antes do JNI e encaminhados corretamente aos eixos 4/5 (LT/RT), não enviados como índices de botão.
+- O direcional virtual produz os botões SDL 11–14; o modo analógico também produz os eixos 0/1. No modo analógico há ainda limiar direcional para compatibilidade com caminhos de entrada baseados em D-pad.
+- A implementação mantém referências por botão para não soltar uma tecla enquanto outro toque ainda a mantém pressionada, e rastreia ponteiros múltiplos para permitir toque simultâneo.
+- Esta é uma confirmação estática do roteamento implementado, não uma prova de que o jogo recompilado consome todos esses eventos como ações corretas. Não foram feitas alterações de código nem iniciada compilação nesta auditoria.
+- Próxima ação técnica: executar teste funcional no APK do jogo e coletar logcat com filtro `RECVX-TOUCH`/SDL durante os testes; comparar movimento, mira, disparo, menus e combinações com o mapeamento aprovado. Corrigir somente divergências observadas.
