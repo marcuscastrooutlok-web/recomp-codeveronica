@@ -993,8 +993,9 @@ public final class TouchControlsView extends View {
             }
         } else if (buttonReferences[button] > 0) {
             if (--buttonReferences[button] == 0) {
-                if (button == 21) GameSDLActivity.nativeSetTouchAxis(4, 0.0f);
-                else if (button == 22) GameSDLActivity.nativeSetTouchAxis(5, 0.0f);
+                // SDL gamepad trigger axes rest at -1.0 and reach +1.0 when fully pressed.
+                if (button == 21) GameSDLActivity.nativeSetTouchAxis(4, -1.0f);
+                else if (button == 22) GameSDLActivity.nativeSetTouchAxis(5, -1.0f);
                 else GameSDLActivity.nativeSetTouchButton(button, false);
             }
         }
