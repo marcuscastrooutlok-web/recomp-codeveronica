@@ -2688,3 +2688,15 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - Corrigido em `scripts/install-android-game-setup.py`: LT e RT continuam enviando `+1.0f` ao pressionar e agora enviam `-1.0f` ao soltar.
 - A enumeração SDL também confirma os índices usados para A/B/X/Y, BACK, GUIDE, START, LB/RB e direções; os índices 11–14 correspondem às entradas direcionais no mapeamento virtual de gamepad usado pelo teste de referência SDL.
 - Alteração de código commitada; ainda precisa ser compilada no APK completo e testada no jogo. Não declarar LT/RT funcionalmente validados antes desse teste.
+
+
+## Build APK acionado para validar correção LT/RT — 2026-12-05
+
+**Código-fonte:** `marcuscastrooutlok-web/recomp-codeveronica`, branch `android-rebuild`.  
+**Build privado:** `marcuscastrooutlok-web/recvx-private-build`, branch `main`.
+
+- Criado pedido de build `.github/build-requests/touch-trigger-release-fix-20261205.txt` com `source_ref=android-rebuild`, acionando o workflow privado que valida o XEX e compila o APK ARM64 a partir da branch pública indicada.
+- Commit do pedido: `94c624487b2760cef0d6a47968e96f4ed77c6887`.
+- Workflow run #29, ID `47567066196`: https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/47567066196
+- Estado observado após disparo: job `android-apk` em execução. APK e resultado ainda não disponíveis/confirmados.
+- O workflow publica artefatos `recvx-private-android-arm64` e `recvx-private-diagnostics`; verificar conclusão, artefatos e validação do APK antes de anunciar sucesso ou disponibilizar instalação.
