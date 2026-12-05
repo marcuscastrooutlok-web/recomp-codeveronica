@@ -134,8 +134,8 @@ function settings(){
  }
  if(activeTab==='controls'){
   leftTitle='Configurações de Controles';rightTitle='Mapeamento de Botões';
-  left=rows([['Dispositivo de controle',select('Controle Bluetooth|Controles na tela|Automático')],['Perfil de controle',select('Padrão (Xbox 360)|Alternativo')],['Vibração (Rumble)',toggle(true)],['Inverter eixo Y (Câmera)',toggle(false)],['Sensibilidade da câmera',slider(50)],['Zona morta do analógico',slider(10)],['Tipo de controle na tela',select('Clássico (Dual Stick)|Compacto')],['Controles na tela',toggle(true)],['Tamanho dos botões (tela)',slider(100)],['Transparência dos botões',slider(70)]]);
-  right=`<div style="text-align:center;font-size:clamp(30px,5vw,72px);line-height:1.1">🎮</div><div class="hint" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><span>LT — Mirar / Preparar</span><span>RT — Atacar / Ação</span><span>LB — Mapa</span><span>RB — Correr</span><span>Y — Inventário</span><span>X — Recarga</span><span>B — Cancelar / Voltar</span><span>A — Confirmar / Ação</span><span>L — Mover Personagem</span><span>R — Mover Câmera</span></div><div class="value" style="margin-top:8px;white-space:normal">Direcional (D-Pad): ↑ Seleção Rápida (Cima) · ↓ Seleção Rápida (Baixo) · ← Girar Item (Esquerda) · → Girar Item (Direita)<br><br>Botões de Sistema: ☰ Pausa / Menu · ◉ Status / Arquivos</div>`;
+  left=rows([['Dispositivo de controle',select('Controle Bluetooth|Controles na tela|Automático')],['Perfil de controle',select('Padrão (Xbox 360)|Alternativo')],['Vibração (Rumble)',toggle(true)],['Inverter eixo Y (Câmera)',toggle(false)],['Sensibilidade da câmera',slider(50)],['Zona morta do analógico',slider(10)],['Tipo de controle na tela',select('D-pad|Analógico')],['Controles na tela',toggle(true)],['Tamanho dos botões (tela)',slider(100)],['Transparência dos botões',slider(70)]]);
+  right=`<div style="text-align:center;font-size:clamp(30px,5vw,72px);line-height:1.1">🎮</div><div class="hint" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><span>A — Ação / confirmar / atacar enquanto mira</span><span>B — Correr / cancelar / giro de 180°</span><span>X — Mapa</span><span>Y — Status / Inventário</span><span>RT (ou RB) — Mirar</span><span>LB — Trocar alvo durante a mira</span><span>LT — Zoom / inspeção de itens 3D</span><span>START — Status / Inventário</span><span>BACK — Opções / pular cutscenes</span><span>Direcional — Movimento estilo tanque</span></div><div class="value" style="margin-top:8px;white-space:normal">Durante a mira: ↑ / ↓ ajustam a elevação da arma. Segure A enquanto mira para disparar; manter A pressionado permite recarga automática quando houver munição. Baixo + B executa o giro rápido de 180°. O modo D-pad ou analógico virtual é selecionado acima.</div>`;
  }
  if(activeTab==='drivers'){
   leftTitle='Driver Vulkan';rightTitle='Gerenciar drivers';
@@ -209,6 +209,8 @@ function restoreSettings(){
   if(resolutionSelect) resolutionSelect.value=String(Number.isInteger(saved.resolution)?saved.resolution:1);
   const presentMode=rowFor('Modo de apresentação (V-Sync)')?.querySelector('select');
   if(presentMode) presentMode.value=String(Number.isInteger(saved.present_mode)?saved.present_mode:3);
+  const touchInputMode=rowFor('Tipo de controle na tela')?.querySelector('select');
+  if(touchInputMode) touchInputMode.selectedIndex=saved.touch_input_mode===1?1:0;
   const toggleValues={
    'Contador de FPS':saved.show_fps!==false,
    'Controles na tela':saved.touch_mode!==2,
@@ -242,6 +244,8 @@ function restoreDefaults(){
  if(resolutionSelect) nativeSettings.resolution=Number.parseInt(resolutionSelect.value,10);
  if(fpsToggle) nativeSettings.show_fps=fpsToggle.classList.contains('on');
  if(touchToggle) nativeSettings.touch_mode=touchToggle.classList.contains('on')?0:2;
+ const touchInputMode=rowFor('Tipo de controle na tela')?.querySelector('select');
+ if(touchInputMode) nativeSettings.touch_input_mode=touchInputMode.selectedIndex===1?1:0;
  const presentMode=rowFor('Modo de apresentação (V-Sync)')?.querySelector('select');
  const asyncToggle=rowFor('Compilação assíncrona de shaders')?.querySelector('.toggle');
  if(presentMode) nativeSettings.present_mode=Number.parseInt(presentMode.value,10);
