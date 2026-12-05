@@ -2649,3 +2649,17 @@ Auditar a entrada SDL/Gamepad e o ciclo de vida de `GameSDLActivity`; implementa
 
 ### Próxima etapa
 Executar o workflow Android da branch `android-rebuild`, instalar o APK e validar no aparelho: toque simultâneo, botões LT/RT, D-pad/analógico, ABXY, ações combinadas e controle Bluetooth. Corrigir somente os eventos que os logs/teste demonstrarem incorretos.
+
+
+## Confirmação visual do APK de teste — 2026-12-05
+
+**Repositório:** `marcuscastrooutlok-web/recomp-codeveronica`  
+**Branch:** `android-rebuild`
+
+- O usuário confirmou que a captura enviada é do APK de teste compilado e executado no Android, não apenas uma referência conceitual.
+- A captura comprova que o overlay de controles está sendo renderizado no APK: FPS no topo esquerdo; BACK/START/MENU no topo; D-pad à esquerda; LT/RT/LB/RB e ABXY à direita.
+- A captura, por si só, não comprova que os botões enviam comandos funcionais ao jogo. Não registrar como teste funcional concluído.
+- Revisão do código-fonte atual confirmou que `src/android_main.cpp` cria um gamepad virtual SDL e recebe botões/eixos via JNI; `TouchControlsView` roteia LT/RT para os eixos 4/5 e o D-pad para os botões SDL 11–14.
+- O modo D-pad/analógico é lido ao criar a view; para aplicar uma troca feita na launcher, pode ser necessário reiniciar/recriar a Activity do jogo.
+- Próxima validação: testar dentro do jogo os comandos individuais e simultâneos (incluindo LT/RT, LB/RB, direcional + A/B) e confirmar que o controle Bluetooth físico permanece funcional. Só então corrigir o que falhar e gerar novo APK.
+- Nenhuma nova compilação foi iniciada nesta etapa e nenhum comportamento de jogo foi declarado funcional apenas com base na captura.
