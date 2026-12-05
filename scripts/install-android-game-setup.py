@@ -219,6 +219,7 @@ public final class GameSetupActivity extends Activity {
             prefs.edit().clear()
                 .putInt("resolution", 1)
                 .putInt("touch_mode", 0)
+                .putInt("touch_input_mode", 0)
                 .putBoolean("show_fps", true)
                 .putInt("present_mode", 3)
                 .putBoolean("async_shader_compilation", true)
@@ -232,6 +233,7 @@ public final class GameSetupActivity extends Activity {
             try {
                 values.put("resolution", prefs.getInt("resolution", 1));
                 values.put("touch_mode", prefs.getInt("touch_mode", 0));
+                values.put("touch_input_mode", prefs.getInt("touch_input_mode", 0));
                 values.put("show_fps", prefs.getBoolean("show_fps", true));
                 values.put("present_mode", prefs.getInt("present_mode", 3));
                 values.put("async_shader_compilation",
@@ -928,14 +930,17 @@ import android.view.View;
 
 public final class TouchControlsView extends View {
     private static final int STICK = -1;
-    private static final int[] BUTTON_CODES = {0, 1, 2, 3, 4, 6, 9, 10};
-    private static final String[] BUTTON_LABELS = {"A", "B", "X", "Y", "BACK", "START", "LB", "RB"};
-    private static final float[] BUTTON_X = {0.84f, 0.92f, 0.76f, 0.84f, 0.43f, 0.57f, 0.12f, 0.88f};
-    private static final float[] BUTTON_Y = {0.78f, 0.70f, 0.70f, 0.62f, 0.90f, 0.90f, 0.18f, 0.18f};
+    // SDL_GamepadButton values: face buttons, BACK/START, shoulders and GUIDE.
+    // 21/22 are overlay-only aliases routed to SDL trigger axes LT/RT.
+    private static final int[] BUTTON_CODES = {0, 1, 2, 3, 4, 6, 9, 10, 21, 22, 5};
+    private static final String[] BUTTON_LABELS = {"A", "B", "X", "Y", "BACK", "START", "LB", "RB", "LT", "RT", "MENU"};
+    private static final float[] BUTTON_X = {0.86f, 0.96f, 0.77f, 0.86f, 0.34f, 0.50f, 0.70f, 0.96f, 0.73f, 0.87f, 0.64f};
+    private static final float[] BUTTON_Y = {0.78f, 0.62f, 0.62f, 0.45f, 0.10f, 0.10f, 0.39f, 0.39f, 0.22f, 0.22f, 0.10f};
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean showFps;
     private final android.content.SharedPreferences layoutPrefs;
+    private final boolean dpadMode;
     private final Handler fpsHandler = new Handler(Looper.getMainLooper());
     private float presentedFps;
     private final Runnable fpsRefresh = new Runnable() {
@@ -946,7 +951,7 @@ public final class TouchControlsView extends View {
         }
     };
     private final SparseArray<Integer> pointerTargets = new SparseArray<>();
-    private final int[] buttonReferences = new int[21];
+    private final int[] buttonReferences = new int[23];
     private final boolean[] dpadState = new boolean[4];
     private int stickPointer = -1;
     private float stickX;
@@ -956,6 +961,7 @@ public final class TouchControlsView extends View {
         super(context);
         showFps = context.getSharedPreferences("recvx_settings", Context.MODE_PRIVATE).getBoolean("show_fps", true);
         layoutPrefs = context.getSharedPreferences("recvx_settings", Context.MODE_PRIVATE);
+        dpadMode = layoutPrefs.getInt("touch_input_mode", 0) == 0;
         setClickable(true);
         setWillNotDraw(false);
         fpsHandler.post(fpsRefresh);
@@ -967,8 +973,8 @@ public final class TouchControlsView extends View {
     private float stickRadius() { return unit() * 0.135f; }
 
     private float buttonRadius(int index) {
-        return unit() * ((index == 4 || index == 5) ? 0.043f :
-                         (index == 6 || index == 7) ? 0.052f : 0.058f);
+        return unit() * ((index == 4 || index == 5 || index == 10) ? 0.043f :
+                         (index >= 6 && index <= 9) ? 0.052f : 0.058f);
     }
     private float buttonCenterX(int index) {
         return getWidth() * layoutPrefs.getFloat("touch_btn_x_" + index, BUTTON_X[index]);
@@ -981,11 +987,15 @@ public final class TouchControlsView extends View {
         if (button < 0 || button >= buttonReferences.length) return;
         if (down) {
             if (buttonReferences[button]++ == 0) {
-                GameSDLActivity.nativeSetTouchButton(button, true);
+                if (button == 21) GameSDLActivity.nativeSetTouchAxis(4, 1.0f);
+                else if (button == 22) GameSDLActivity.nativeSetTouchAxis(5, 1.0f);
+                else GameSDLActivity.nativeSetTouchButton(button, true);
             }
         } else if (buttonReferences[button] > 0) {
             if (--buttonReferences[button] == 0) {
-                GameSDLActivity.nativeSetTouchButton(button, false);
+                if (button == 21) GameSDLActivity.nativeSetTouchAxis(4, 0.0f);
+                else if (button == 22) GameSDLActivity.nativeSetTouchAxis(5, 0.0f);
+                else GameSDLActivity.nativeSetTouchButton(button, false);
             }
         }
     }
@@ -1011,12 +1021,21 @@ public final class TouchControlsView extends View {
         }
         stickX = dx;
         stickY = dy;
-        GameSDLActivity.nativeSetTouchAxis(0, dx);
-        GameSDLActivity.nativeSetTouchAxis(1, dy);
-        setDpad(0, 11, dy < -0.45f);
-        setDpad(1, 12, dy > 0.45f);
-        setDpad(2, 13, dx < -0.45f);
-        setDpad(3, 14, dx > 0.45f);
+        if (dpadMode) {
+            GameSDLActivity.nativeSetTouchAxis(0, 0.0f);
+            GameSDLActivity.nativeSetTouchAxis(1, 0.0f);
+            setDpad(0, 11, dy < -0.35f);
+            setDpad(1, 12, dy > 0.35f);
+            setDpad(2, 13, dx < -0.35f);
+            setDpad(3, 14, dx > 0.35f);
+        } else {
+            GameSDLActivity.nativeSetTouchAxis(0, dx);
+            GameSDLActivity.nativeSetTouchAxis(1, dy);
+            setDpad(0, 11, dy < -0.45f);
+            setDpad(1, 12, dy > 0.45f);
+            setDpad(2, 13, dx < -0.45f);
+            setDpad(3, 14, dx > 0.45f);
+        }
         invalidate();
     }
 
@@ -1064,34 +1083,62 @@ public final class TouchControlsView extends View {
         float base = unit();
         if (base <= 0) return;
 
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.argb(38, 255, 255, 255));
-        canvas.drawCircle(stickCenterX(), stickCenterY(), stickRadius(), paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(base * 0.006f);
-        paint.setColor(Color.argb(150, 255, 255, 255));
-        canvas.drawCircle(stickCenterX(), stickCenterY(), stickRadius(), paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.argb(115, 230, 230, 230));
-        canvas.drawCircle(stickCenterX() + stickX * stickRadius() * 0.68f,
-                          stickCenterY() + stickY * stickRadius() * 0.68f,
-                          stickRadius() * 0.36f, paint);
+        if (dpadMode) {
+            float cx = stickCenterX(), cy = stickCenterY(), r = stickRadius();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(165, 17, 18, 22));
+            canvas.drawCircle(cx, cy, r * 1.08f, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(base * 0.008f);
+            paint.setColor(Color.argb(210, 177, 165, 139));
+            canvas.drawCircle(cx, cy, r * 1.08f, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(155, 105, 105, 108));
+            canvas.drawRoundRect(cx - r * 0.92f, cy - r * 0.34f, cx + r * 0.92f, cy + r * 0.34f, r * 0.12f, r * 0.12f, paint);
+            canvas.drawRoundRect(cx - r * 0.34f, cy - r * 0.92f, cx + r * 0.34f, cy + r * 0.92f, r * 0.12f, r * 0.12f, paint);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(r * 0.34f);
+            paint.setColor(Color.rgb(218, 178, 93));
+            canvas.drawText("▲", cx, cy - r * 0.48f, paint);
+            canvas.drawText("▼", cx, cy + r * 0.69f, paint);
+            canvas.drawText("◀", cx - r * 0.56f, cy + r * 0.12f, paint);
+            canvas.drawText("▶", cx + r * 0.56f, cy + r * 0.12f, paint);
+            paint.setColor(Color.argb(185, 210, 210, 210));
+            canvas.drawCircle(cx, cy, r * 0.22f, paint);
+        } else {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(150, 17, 18, 22));
+            canvas.drawCircle(stickCenterX(), stickCenterY(), stickRadius(), paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(base * 0.008f);
+            paint.setColor(Color.argb(210, 177, 165, 139));
+            canvas.drawCircle(stickCenterX(), stickCenterY(), stickRadius(), paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(165, 105, 105, 108));
+            canvas.drawCircle(stickCenterX() + stickX * stickRadius() * 0.68f,
+                              stickCenterY() + stickY * stickRadius() * 0.68f,
+                              stickRadius() * 0.36f, paint);
+        }
 
         for (int i = 0; i < BUTTON_CODES.length; ++i) {
             float cx = buttonCenterX(i);
             float cy = buttonCenterY(i);
             float radius = buttonRadius(i);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.argb(72, 245, 245, 245));
+            paint.setColor(Color.argb(175, 18, 19, 23));
             canvas.drawCircle(cx, cy, radius, paint);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(base * 0.005f);
-            paint.setColor(Color.argb(175, 255, 255, 255));
+            paint.setStrokeWidth(base * 0.006f);
+            paint.setColor(Color.argb(225, 177, 165, 139));
             canvas.drawCircle(cx, cy, radius, paint);
             paint.setStyle(Paint.Style.FILL);
             paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(radius * ((i == 4 || i == 5 || i == 6 || i == 7) ? 0.48f : 0.9f));
-            paint.setColor(Color.WHITE);
+            paint.setTextSize(radius * ((i == 4 || i == 5 || i == 10) ? 0.43f : (i == 6 || i == 7 || i == 8 || i == 9) ? 0.48f : 0.9f));
+            if (i == 0) paint.setColor(Color.rgb(87, 176, 64));
+            else if (i == 1) paint.setColor(Color.rgb(196, 55, 52));
+            else if (i == 2) paint.setColor(Color.rgb(54, 133, 205));
+            else if (i == 3) paint.setColor(Color.rgb(219, 184, 48));
+            else paint.setColor(Color.rgb(218, 178, 93));
             canvas.drawText(BUTTON_LABELS[i], cx, cy + paint.getTextSize() * 0.34f, paint);
         }
 
