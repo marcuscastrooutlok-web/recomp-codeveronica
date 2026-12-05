@@ -2606,3 +2606,20 @@ Local deste registro: marcuscastrooutlok-web/recomp-codeveronica · branch andro
 
 ### Próxima etapa
 Auditar a entrada SDL/Gamepad e o ciclo de vida de `GameSDLActivity`; implementar o overlay conforme o layout e mapeamento acima na branch `android-rebuild`, atualizar a aba Controles da launcher para refletir exatamente esta referência e validar eventos reais antes de iniciar um novo APK.
+
+
+### Auditoria do código existente após registrar a referência — 2026-12-05
+
+- Correção do estado anterior: a branch **já contém uma implementação inicial** de overlay tátil, gerada por `scripts/install-android-game-setup.py`; não é correto dizer que não existe qualquer overlay.
+- O script gera `GameSDLActivity` e `TouchControlsView`. A Activity adiciona a view sobre a SDL Activity, lê `touch_mode` e mantém o registro de dispositivos físicos Android.
+- A view atual já trata múltiplos ponteiros de toque, possui um stick virtual e envia botões/eixos por métodos JNI `nativeSetTouchButton` e `nativeSetTouchAxis`.
+- `src/android_main.cpp` implementa esses métodos JNI com um gamepad virtual SDL, usando `SDL_AttachVirtualJoystick`, `SDL_SetJoystickVirtualButton` e `SDL_SetJoystickVirtualAxis`. Portanto, há uma ponte nativa real para o SDL; ainda não há confirmação de que o jogo reconheça cada comando como esperado.
+- Limitações constatadas no estado atual:
+  - O overlay tem oito botões mapeados: A, B, X, Y, BACK, START, LB e RB. Não há botões táteis LT e RT dedicados.
+  - O stick atual envia os eixos do analógico esquerdo e também converte limiares em botões D-pad. Ainda não foi encontrada uma implementação de modo D-pad visual separado e selecionável.
+  - O layout atual é circular/translúcido claro e suas coordenadas não correspondem à referência preta/dourada enviada.
+  - A aba Controles da launcher ainda mostra o resumo antigo/incompatível (X=Recarga; L mover personagem; R mover câmera).
+  - A função atual do overlay ainda não está alinhada com a referência: o mapeamento precisa reservar RT/RB para mirar, LB para alternar alvo e LT para zoom/inspeção; X deve ser Mapa e Y Inventário/Status.
+- O código JNI já possui um gamepad virtual SDL, mas não se deve concluir que RT/LT, shoulder buttons, gatilhos analógicos ou ações combinadas estão funcionais apenas pela existência da ponte.
+- **Próximo trabalho:** estender a view com o layout de referência, D-pad visual alternável, LT e RT com eventos de gatilho adequados, atualizar o mapeamento e a aba de configurações, verificar a semântica do SDL Gamepad no commit SDL fixado e testar que a entrada física Bluetooth continua independente do gamepad virtual.
+- Nenhuma alteração de código/overlay foi feita por esta auditoria; nenhum novo APK foi gerado.
