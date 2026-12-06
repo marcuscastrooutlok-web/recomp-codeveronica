@@ -2741,3 +2741,20 @@ O usuário confirmou o seguinte comportamento observado no jogo:
 Este registro descreve o comportamento efetivamente observado na APK #29. Atenção: ele difere do mapeamento originalmente desejado/documentado, no qual LT estava reservado para zoom/inspeção e LB para troca de alvo. Não alterar o mapeamento automaticamente: primeiro preservar o comportamento funcional atual e confirmar com o usuário se deseja manter essa distribuição ou remapear os comandos para corresponder à especificação original.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Teste funcional dos botões principais — APK #29 — 2026-12-05
+
+O usuário confirmou em teste no jogo:
+
+- **A:** correr.
+- **X:** atirar quando está mirando.
+- **B:** retornar/voltar.
+- **Y:** abrir o mapa.
+- **Direcional:** movimenta a personagem.
+
+Com os registros anteriores, estão confirmados RT (mirar), LT (trocar alvo), LB/RB (zoom no mapa), A, X, B, Y e direcional. Os botões BACK, START e MENU, o modo analógico virtual e o controle Bluetooth ainda não foram individualmente validados nesta rodada.
+- A distribuição funcional observada deve ser preservada; não substituir pelos mapeamentos planejados anteriormente sem pedido explícito.
+- Próxima validação recomendada: confirmar START/BACK/MENU e verificar se A também executa interação/ação em situações apropriadas, além de correr; testar B + direcional para giro rápido, se essa combinação fizer parte do comportamento esperado.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
