@@ -2716,3 +2716,15 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - Próxima validação: instalar a APK do artefato #29 no Motorola Edge 30 Pro e testar LT/RT dentro do jogo; verificar também D-pad/analógico, ABXY, toques simultâneos e controle Bluetooth.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Teste real da APK #29 — RT validado pelo usuário — 2026-12-05
+
+- O usuário instalou e executou a APK #29 no aparelho Android e enviou capturas do jogo em execução, incluindo tela inicial, menu, cenas e inventário.
+- Confirmação explícita do usuário: **RT funciona normalmente** — ao tocar, Claire levanta a arma/mira; ao soltar, deixa de mirar normalmente.
+- Isso valida o caminho tátil → SDL/JNI → ação de mira para RT, incluindo o comportamento de pressionar e soltar, no teste realizado.
+- As capturas mostram o overlay persistente durante o jogo e FPS variável nas cenas; não constituem benchmark controlado nem comprovam estabilidade de 60 FPS.
+- LT, LB, RB, A/B/X/Y, D-pad, combinações simultâneas e controle Bluetooth ainda não foram individualmente confirmados nesta rodada.
+- Não há correção adicional necessária para RT com base neste teste. Preservar a implementação validada ao trabalhar nos demais controles.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
