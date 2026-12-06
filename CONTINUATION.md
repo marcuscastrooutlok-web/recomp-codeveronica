@@ -2728,3 +2728,16 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - Não há correção adicional necessária para RT com base neste teste. Preservar a implementação validada ao trabalhar nos demais controles.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Teste funcional adicional da APK #29 — gatilhos e zoom — 2026-12-05
+
+O usuário confirmou o seguinte comportamento observado no jogo:
+
+- **RT:** mira normalmente.
+- **LT:** troca de alvo normalmente.
+- **LB e RB:** executam o zoom no mapa.
+
+Este registro descreve o comportamento efetivamente observado na APK #29. Atenção: ele difere do mapeamento originalmente desejado/documentado, no qual LT estava reservado para zoom/inspeção e LB para troca de alvo. Não alterar o mapeamento automaticamente: primeiro preservar o comportamento funcional atual e confirmar com o usuário se deseja manter essa distribuição ou remapear os comandos para corresponder à especificação original.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
