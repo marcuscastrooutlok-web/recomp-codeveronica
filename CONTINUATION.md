@@ -2758,3 +2758,18 @@ Com os registros anteriores, estão confirmados RT (mirar), LT (trocar alvo), LB
 - Próxima validação recomendada: confirmar START/BACK/MENU e verificar se A também executa interação/ação em situações apropriadas, além de correr; testar B + direcional para giro rápido, se essa combinação fizer parte do comportamento esperado.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Teste dos botões superiores — APK #29 — 2026-12-05
+
+O usuário confirmou:
+
+- **START:** abre o inventário.
+- **BACK:** pula cutscene e abre o menu de opções.
+- **MENU:** não produz nenhuma ação perceptível no jogo.
+
+Registro de validação: START e BACK funcionam conforme esperado no teste. MENU permanece sem função observada e precisa de investigação no código antes de qualquer alteração. Verificar se MENU é apenas um botão Android/overlay sem ligação a uma ação SDL consumida pelo jogo, se deveria abrir o menu próprio do launcher/overlay ou se deve ser removido/reatribuído. Não assumir o comportamento pretendido sem confirmação do usuário.
+
+Com os testes anteriores, controles confirmados incluem RT, LT, LB/RB, A, X, B, Y, direcional, START e BACK. MENU é o único botão superior sem comportamento observado. Controle Bluetooth e modo analógico virtual ainda aguardam teste específico.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
