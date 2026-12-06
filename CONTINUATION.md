@@ -2784,3 +2784,12 @@ Com os testes anteriores, controles confirmados incluem RT, LT, LB/RB, A, X, B, 
 - Próxima etapa: localizar no código do menu verde o evento/ação que o abre e conectar o botão tátil MENU a esse mesmo caminho, preservando todas as funções já validadas. Não alterar os outros botões.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Atualização técnica — botão tátil MENU
+
+- Auditoria do código em `android-rebuild` identificou o painel existente em `src/recvx_app.h`, classe `RecvXInGameDialog`. O botão visual alterna `menu_open_`; o painel contém abas Cheats, Salvar / Carregar e Continuar.
+- O botão tátil MENU usa o código SDL Gamepad GUIDE (5), enviado por `nativeSetTouchButton`; esse envio não acionava `menu_open_`, explicando a ausência de resposta.
+- Correção preparada/aplicada: sinalização atômica one-shot do JNI Android para o diálogo ImGui existente. O diálogo consome o sinal em `OnDraw` e alterna a mesma variável `menu_open_`. Não cria outro menu nem altera os demais mapeamentos. O GUIDE continua sendo encaminhado ao gamepad virtual.
+- Arquivos alterados: `src/android_main.cpp` e `src/recvx_app.h`. A validação de compilação e teste físico do botão ainda são necessários; não declarar funcionamento confirmado até testar no aparelho.
+- Repositório: `marcuscastrooutlok-web/recomp-codeveronica`; branch: `android-rebuild`.
