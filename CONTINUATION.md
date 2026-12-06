@@ -2773,3 +2773,14 @@ Registro de validação: START e BACK funcionam conforme esperado no teste. MENU
 Com os testes anteriores, controles confirmados incluem RT, LT, LB/RB, A, X, B, Y, direcional, START e BACK. MENU é o único botão superior sem comportamento observado. Controle Bluetooth e modo analógico virtual ainda aguardam teste específico.
 
 **Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
+
+
+## Esclarecimento sobre o menu verde em jogo — 2026-12-05
+
+- O usuário esclareceu que já existe um menu próprio durante o jogo, de cor verde, localizado no canto inferior direito, com opções de configurações, salvar/carregar e sair.
+- Portanto, o botão tátil MENU deve acionar esse menu existente; não criar um segundo menu nem duplicar suas opções.
+- Inspeção de `scripts/install-android-game-setup.py`: MENU está atualmente associado ao código SDL Gamepad GUIDE (índice 5), por meio de `BUTTON_CODES`. O JNI apenas encaminha o estado do botão para `SDL_SetJoystickVirtualButton`; não há, no trecho inspecionado, uma ação direta que abra o menu verde.
+- Hipótese técnica a investigar: o jogo/overlay não consome o evento SDL GUIDE como comando de abertura do menu existente, ou o menu verde é controlado por outro mecanismo/entrada. Não assumir que GUIDE equivale ao comando esperado.
+- Próxima etapa: localizar no código do menu verde o evento/ação que o abre e conectar o botão tátil MENU a esse mesmo caminho, preservando todas as funções já validadas. Não alterar os outros botões.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
