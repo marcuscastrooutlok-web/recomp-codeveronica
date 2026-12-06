@@ -2700,3 +2700,19 @@ Executar o workflow Android da branch `android-rebuild`, instalar o APK e valida
 - Workflow run #29, ID `47567066196`: https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/47567066196
 - Estado observado após disparo: job `android-apk` em execução. APK e resultado ainda não disponíveis/confirmados.
 - O workflow publica artefatos `recvx-private-android-arm64` e `recvx-private-diagnostics`; verificar conclusão, artefatos e validação do APK antes de anunciar sucesso ou disponibilizar instalação.
+
+
+## Resultado da build privada #29 — APK gerado — 2026-12-05
+
+**Código-fonte:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild`.
+**Build:** `marcuscastrooutlok-web/recvx-private-build` · branch `main`.
+
+- Workflow [#29](https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/47567066196), run ID `47567066196`, commit do pedido `94c624487b2760cef0d6a47968e96f4ed77c6887`: conclusão `success`.
+- Job `android-apk` concluído com sucesso; as 22 etapas principais, incluindo geração privada das fontes, compilação das bibliotecas Android ARM64, verificação do APK e upload dos artefatos, foram concluídas.
+- Artefato APK `recvx-private-android-arm64`, ID `15954606769`, tamanho 50.714.555 bytes, criado em 2026-12-05 21:29 UTC, retenção até 2027-01-04.
+- O ZIP do artefato foi baixado e inspecionado: contém `app-release.apk` com 50.866.068 bytes. Portanto, a APK foi efetivamente gerada e publicada.
+- Artefato de diagnóstico `recvx-private-diagnostics`, ID `15954681637`, tamanho 88.311 bytes, retenção até 2026-12-19.
+- A conclusão bem-sucedida comprova a compilação e publicação do APK, não o funcionamento de cada comando tátil no jogo. A correção de repouso dos gatilhos LT/RT ainda precisa de teste no aparelho, incluindo pressão/soltura e combinações com outros botões.
+- Próxima validação: instalar a APK do artefato #29 no Motorola Edge 30 Pro e testar LT/RT dentro do jogo; verificar também D-pad/analógico, ABXY, toques simultâneos e controle Bluetooth.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
