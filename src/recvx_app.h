@@ -12,6 +12,8 @@
 #include <thread>
 #include <vector>
 
+extern std::atomic<bool> g_recvx_menu_toggle_requested;
+
 #if defined(__ANDROID__)
 extern "C" void RecvX_ShutdownTouchGamepad();
 #endif
@@ -30,6 +32,10 @@ class RecvXInGameDialog final : public rex::ui::ImGuiDialog {
 
  protected:
   void OnDraw(ImGuiIO& io) override {
+    // Consume the one-shot request raised by the Android touch MENU button.
+    if (g_recvx_menu_toggle_requested.exchange(false, std::memory_order_acq_rel)) {
+      menu_open_ = !menu_open_;
+    }
     const ImVec2 button_size(92.0f, 42.0f);
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - button_size.x - 16.0f,
                                    io.DisplaySize.y - button_size.y - 16.0f), ImGuiCond_Always);
