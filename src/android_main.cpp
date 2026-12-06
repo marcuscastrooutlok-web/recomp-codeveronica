@@ -18,6 +18,7 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <atomic>
 #include <mutex>
 #include <algorithm>
 #include <string>
@@ -27,6 +28,8 @@
 #include <rex/logging.h>
 #include <rex/ui/windowed_app.h>
 #include <rex/ui/windowed_app_context_sdl.h>
+
+std::atomic<bool> g_recvx_menu_toggle_requested{false};
 
 namespace {
 
@@ -199,6 +202,11 @@ extern "C" JNIEXPORT void JNICALL
 Java_org_libsdl_app_GameSDLActivity_nativeSetTouchButton(
     JNIEnv*, jclass, jint button, jboolean pressed) {
   if (button < 0 || button >= SDL_GAMEPAD_BUTTON_COUNT) return;
+  // The touch MENU button is SDL GAMEPAD_BUTTON_GUIDE; also signal the
+  // existing ImGui in-game panel on press, without creating a second menu.
+  if (button == SDL_GAMEPAD_BUTTON_GUIDE && pressed == JNI_TRUE) {
+    g_recvx_menu_toggle_requested.store(true, std::memory_order_release);
+  }
   std::lock_guard<std::mutex> lock(g_touch_joystick_mutex);
   if (!EnsureTouchJoystickLocked()) return;
   if (!SDL_SetJoystickVirtualButton(g_touch_joystick, button, pressed == JNI_TRUE)) {
