@@ -2793,3 +2793,20 @@ Com os testes anteriores, controles confirmados incluem RT, LT, LB/RB, A, X, B, 
 - Correção preparada/aplicada: sinalização atômica one-shot do JNI Android para o diálogo ImGui existente. O diálogo consome o sinal em `OnDraw` e alterna a mesma variável `menu_open_`. Não cria outro menu nem altera os demais mapeamentos. O GUIDE continua sendo encaminhado ao gamepad virtual.
 - Arquivos alterados: `src/android_main.cpp` e `src/recvx_app.h`. A validação de compilação e teste físico do botão ainda são necessários; não declarar funcionamento confirmado até testar no aparelho.
 - Repositório: `marcuscastrooutlok-web/recomp-codeveronica`; branch: `android-rebuild`.
+
+
+## Correção de auditoria — artefato APK #28 confirmado nos logs — 2026-12-06
+
+A revisão dos logs completos do job `141557045517` da execução #28 (`46329893887`) corrigiu a conclusão anterior sobre os artefatos:
+
+- A etapa **Verify APK native libraries and exclude game data** terminou com sucesso.
+- A etapa **Upload private Android APK** terminou com sucesso e registrou explicitamente: `Artifact recvx-private-android-arm64.zip successfully finalized`.
+- ID do artefato APK: `15339093240`; tamanho enviado: `50,713,520 bytes` (aprox. 50,7 MB).
+- URL direta verificada no log: https://github.com/marcuscastrooutlok-web/recvx-private-build/actions/runs/46329893887/artifacts/15339093240
+- O endpoint de listagem de artefatos consultado anteriormente retornou apenas o artefato de diagnósticos, mas isso contradiz os logs explícitos de upload. Para a existência do APK, prevalece o log da etapa de upload: **o APK foi publicado**.
+- O artefato APK #28 foi criado em 2026-11-30 e, conforme a retenção de 3 dias registrada no log, a expiração estimada é 2026-12-03. A URL deve ser tentada, mas o artefato pode já não estar disponível. A configuração atual do workflow na branch `main` passou a indicar retenção de 30 dias; isso não altera retroativamente a retenção da execução #28.
+- A execução #28 compilou o commit público `67961d83d1907eebcb3d354ce2af5253cfd031e6` do repositório `marcuscastrooutlok-web/recomp-codeveronica` (branch `android-rebuild`), contendo os diagnósticos nativos de cvars Turnip.
+
+**Próximo passo:** se o usuário ainda tiver o APK #28, instalar e coletar logcat com a tag `RECVX-CVAR-DIAG` para verificar valores e origem dos quatro cvars Turnip. Caso não tenha o APK, solicitar nova compilação a partir do mesmo commit ou do commit mais recente, usando o workflow atual e confirmando o artefato pelo ID e log de upload. Não afirmar que a listagem de artefatos prova ausência do APK quando o log de upload o confirma.
+
+**Local deste registro:** `marcuscastrooutlok-web/recomp-codeveronica` · branch `android-rebuild` · `CONTINUATION.md`.
